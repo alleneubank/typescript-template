@@ -6,14 +6,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  actions: write # start CI
+  contents: write # push the update
 
 jobs:
   update:
     name: Update Dependencies
     # macOS, so a bump to a release without macOS builds fails here instead of
-    # landing a lockfile that `mise install --locked` rejects on a Mac. CI's
-    # Linux jobs cover the other side after the push.
+    # landing a lockfile that `mise install --locked` rejects on a Mac. The
+    # last step starts CI, whose Linux jobs cover the other side.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,6 +45,8 @@ jobs:
         run: bun run build
 
       - name: Commit and push
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -56,4 +59,6 @@ jobs:
           EOF
           )"
             git push
+            # GitHub starts no workflow for a push made with the job's own token.
+            gh workflow run ci.yml --ref "$GITHUB_REF_NAME"
           fi

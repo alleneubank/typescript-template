@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch: # the weekly update starts CI on the commit it pushes
 
 permissions:
   contents: read
