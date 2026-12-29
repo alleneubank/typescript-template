@@ -6,96 +6,46 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   toolchain:
-    # The other jobs install the locked toolchain on Linux. This job proves
+    # The check job installs the locked toolchain on Linux. This job proves
     # mise.lock also covers macOS, so `mise install --locked` works there.
     name: Toolchain (macOS)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
-          version: '2026.10.4'
+          version: '2026.12.21'
       - run: bun --version && tilt version && coreutils --version
 
-  typecheck:
-    name: Typecheck
+  check:
+    name: Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
-          version: '2026.10.4'
+          version: '2026.12.21'
       - run: bun install --frozen-lockfile
+      # Each check below runs even if an earlier one failed.
       - run: bun run typecheck
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        with:
-          version: '2026.10.4'
-      - run: bun install --frozen-lockfile
+      - run: bun lint
+        if: ${{ !cancelled() }}
+      - run: bun fmt --check
+        if: ${{ !cancelled() }}
       - run: bun run test
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        with:
-          version: '2026.10.4'
-      - run: bun install --frozen-lockfile
+        if: ${{ !cancelled() }}
       - run: bun run build
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        with:
-          version: '2026.10.4'
-      - run: bun install --frozen-lockfile
-      - run: bun run lint
-
-  format:
-    name: Format Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        with:
-          version: '2026.10.4'
-      - run: bun install --frozen-lockfile
-      - run: bun run format:check
-
-  knip:
-    name: Unused Dependencies
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        with:
-          version: '2026.10.4'
-      - run: bun install --frozen-lockfile
+        if: ${{ !cancelled() }}
       - run: bun run knip
-
-  jscpd:
-    name: Code Duplication
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
-        with:
-          version: '2026.10.4'
-      - run: bun install --frozen-lockfile
+        if: ${{ !cancelled() }}
       - run: bun run jscpd
+        if: ${{ !cancelled() }}
