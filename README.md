@@ -67,6 +67,10 @@ Bun does not install Git hooks, so lefthook does. Before a commit it type
 checks, and lints and formats the staged files, staging what it fixed. Before a
 push it runs `check`, `test`, `knip`, and `jscpd` on the whole tree.
 
+The push hook checks the files in your working tree, not the commits being sent,
+so a broken commit can still get through. CI checks the pushed commit, on pull
+requests and on `main`.
+
 ## Layout
 
 ```
@@ -106,6 +110,9 @@ whose version is not on the registry yet, skips private ones, and creates the
 Git tags, which you push with `git push --follow-tags`. npm keeps a scoped
 package restricted unless its `package.json` has
 `"publishConfig": { "access": "public" }`.
+
+To see what a package would contain, build it and run `bun pm pack --dry-run` in
+its directory; `bun publish --dry-run` needs an npm login.
 
 ## Toolchain
 
