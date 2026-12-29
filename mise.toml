@@ -3,9 +3,10 @@ lockfile = true
 lockfile_platforms = ["linux-x64", "linux-arm64", "macos-x64", "macos-arm64"]
 
 [tools]
-# Bun is the package manager, runtime, test runner, and type checker. Keep this
-# pin in step with `engines.bun` and the `@types/bun` version in package.json.
-bun = "1.4.5"
+# Bun is the package manager, runtime, test runner, type checker, linter, and
+# formatter. Keep this pin in step with `engines.bun` and the `@types/bun`
+# version in package.json.
+bun = "1.5.0"
 "github:tilt-dev/tilt" = "0.38.0"
 "aqua:evilmartians/lefthook" = "2.3.3"
 "aqua:jqlang/jq" = "1.8.2"
