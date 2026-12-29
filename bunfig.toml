@@ -2,3 +2,33 @@
 # Flat node_modules. React Native autolinking and packages with hardcoded
 # node_modules paths expect a hoisted tree, not an isolated virtual store.
 linker = "hoisted"
+
+[fmt]
+printWidth = 100
+semi = false
+singleQuote = true
+sortPackageJson = true
+
+[lint]
+# Also run the rules that need types, such as no-floating-promises.
+typeAware = true
+
+[lint.categories]
+correctness = "error"
+suspicious = "warn"
+perf = "warn"
+
+[lint.rules]
+eqeqeq = "error"
+no-console = "warn"
+no-unused-vars = "error"
+no-var = "error"
+prefer-const = "error"
+# Not in any category above.
+"typescript/no-non-null-asserted-nullish-coalescing" = "warn"
+"typescript/no-unsafe-enum-assignment" = "warn"
+"unicorn/no-useless-error-capture-stack-trace" = "warn"
+
+[[lint.overrides]]
+files = ["scripts/**", "apps/**"]
+rules = { no-console = "off" }

@@ -21,10 +21,7 @@
     // Lets tsdown emit declarations via oxc. Requires explicit type annotations
     // on every exported symbol.
     "isolatedDeclarations": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true,
 
     // Sibling packages resolve from src during typecheck, so `check` works on a
     // fresh clone with no dist/ and never reads a stale build. Each package
@@ -35,8 +32,7 @@
 
     "noEmit": true,
 
-    // Bun ships these via bun-types (aliased as @types/bun). `bun --check`
-    // only resolves bun:test when this list includes "bun".
+    // `bun check` only resolves bun:test when this list includes "bun".
     "types": ["bun"]
   }
 }

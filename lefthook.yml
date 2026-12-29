@@ -1,16 +1,17 @@
+# `--staged` checks what the commit will contain and stages its own fixes.
 pre-commit:
   commands:
     typecheck:
       glob: '*.{ts,tsx}'
       run: bun run typecheck
+    # Lint before format, so what `--fix` writes is formatted too.
     lint:
+      priority: 1
       glob: '*.{js,ts,cjs,mjs,jsx,tsx}'
-      run: bunx oxlint --fix {staged_files}
-      stage_fixed: true
+      run: bun lint --staged --fix
     format:
-      glob: '*.{js,ts,cjs,mjs,jsx,tsx,json,jsonc}'
-      run: bunx oxfmt --write {staged_files}
-      stage_fixed: true
+      priority: 2
+      run: bun fmt --staged
     knip:
       glob: '*.{ts,tsx,json}'
       run: bun run knip
@@ -20,18 +21,11 @@ pre-commit:
 
 pre-push:
   commands:
-    typecheck:
-      glob: '*.{ts,tsx}'
-      run: bun run typecheck
-    lint:
-      glob: '*.{js,ts,cjs,mjs,jsx,tsx}'
-      run: bunx oxlint {push_files}
-    format:
-      glob: '*.{js,ts,cjs,mjs,jsx,tsx,json,jsonc}'
-      run: bunx oxfmt --check {push_files}
+    check:
+      run: bun run check
+    test:
+      run: bun run test
     knip:
-      glob: '*.{ts,tsx,json}'
       run: bun run knip
     jscpd:
-      glob: '*.{ts,tsx}'
       run: bun run jscpd
