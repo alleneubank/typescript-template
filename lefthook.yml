@@ -4,10 +4,13 @@ pre-commit:
     typecheck:
       glob: '*.{ts,tsx}'
       run: bun run typecheck
+    # Lint before format, so what `--fix` writes is formatted too.
     lint:
+      priority: 1
       glob: '*.{js,ts,cjs,mjs,jsx,tsx}'
       run: bun lint --staged --fix
     format:
+      priority: 2
       run: bun fmt --staged
     knip:
       glob: '*.{ts,tsx,json}'
